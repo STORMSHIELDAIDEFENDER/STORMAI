@@ -1,0 +1,29 @@
+{
+  // TypeScript config for the application code (everything under src/).
+  "compilerOptions": {
+    "target": "ES2022", // JS feature level of the emitted/checked code
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"], // browser + modern JS APIs
+    "module": "ESNext",
+    "skipLibCheck": true, // skip type-checking of .d.ts in deps (faster)
+
+    // --- Module resolution: tuned for a bundler (Vite), not Node ---
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true, // Vite resolves ".tsx" imports
+    "verbatimModuleSyntax": true, // keep import/export syntax as written
+    "moduleDetection": "force", // treat every file as a module
+    "noEmit": true, // Vite emits the JS, tsc only type-checks
+    "jsx": "react-jsx", // new JSX transform, no `import React` needed
+
+    // --- Strictness (catch bugs at compile time) ---
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true,
+
+    // Make Vitest + jest-dom globals/matchers known to the type-checker.
+    "types": ["vitest/globals", "@testing-library/jest-dom"]
+  },
+  "include": ["src"]
+}

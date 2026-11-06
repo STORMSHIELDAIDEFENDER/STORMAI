@@ -1,0 +1,3 @@
+// Runs once before the test suite (see vite.config.ts > test.setupFiles).
+// Adds jest-dom matchers like toBeInTheDocument(), toHaveTextContent()...
+import "@testing-library/jest-dom";

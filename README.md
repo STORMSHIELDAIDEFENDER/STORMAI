@@ -1,1 +1,118 @@
 # STORMAI
+
+Dashboard applicatif organisé en trois tiers : un **front** (React + TypeScript + Vite),
+un **back** (Python) et une partie **AI** (notebook Jupyter).
+
+> État actuel : seul le **front** est scaffoldé. Le back et l'AI sont des
+> placeholders vides, et tout ce qui concerne la **production** est volontairement
+> laissé en `TODO` tant que la stack n'est pas arrêtée.
+
+## Arborescence
+
+```
+STORMAI/
+├── .github/workflows/front.yml   # CI du front (format → lint → test → build)
+├── docker-compose.yml            # dev par défaut ; prod derrière --profile prod (TODO)
+├── Makefile                      # raccourcis (dev ok ; prod/build/restart = TODO)
+├── front/                        # app React + TS + Vite (voir ci-dessous)
+├── back/                         # API Python — non démarré
+└── AI/                           # notebook Jupyter — non démarré
+```
+
+### `front/`
+
+```
+front/
+├── index.html              # point d'entrée Vite (monte l'app dans #root)
+├── vite.config.ts          # config Vite + config des tests (Vitest)
+├── eslint.config.js        # règles ESLint (flat config)
+├── .prettierrc             # règles de formatage
+├── tsconfig*.json          # config TypeScript (app / node)
+├── public/                 # assets servis tels quels (favicon…)
+└── src/
+    ├── main.tsx            # bootstrap React
+    ├── App.tsx             # composant racine (shell du dashboard)
+    ├── components/         # briques d'UI (à remplir)
+    ├── test/setup.ts       # setup des tests (jest-dom)
+    └── App.test.tsx        # test smoke
+```
+
+## Stack
+
+| Couche        | Choix                                             |
+| ------------- | ------------------------------------------------- |
+| Build / dev   | Vite                                              |
+| Langage       | TypeScript                                        |
+| UI            | React 19                                          |
+| Tests         | Vitest + Testing Library (jsdom)                  |
+| Qualité       | ESLint + Prettier                                 |
+| Runtime       | Node 20 (voir `front/.nvmrc`)                     |
+| Conteneur dev | `node:20-alpine` via Docker Compose               |
+
+## Démarrage (dev)
+
+### Avec Node en local
+
+```bash
+cd front
+npm install        # génère node_modules + package-lock.json
+npm run dev        # http://localhost:5173
+```
+
+### Avec Docker
+
+Le service de dev est lancé **par défaut** (il fait `npm install` tout seul au
+démarrage, puis `npm run dev`) :
+
+```bash
+docker compose up        # = make dev — http://localhost:5173
+docker compose up -d     # en arrière-plan
+```
+
+Entrer dans le conteneur (il s'appelle `front`, image Alpine → `sh`) :
+
+```bash
+docker exec -ti front sh   # tu arrives dans /app (= le dossier front/)
+```
+
+Arrêter :
+
+```bash
+docker compose down        # = make stop
+```
+
+## Scripts front (`front/package.json`)
+
+| Script                 | Rôle                                        |
+| ---------------------- | ------------------------------------------- |
+| `npm run dev`          | serveur de dev (HMR) sur le port 5173       |
+| `npm run build`        | typecheck (`tsc -b`) puis build de prod     |
+| `npm run preview`      | sert le build de prod localement            |
+| `npm run lint`         | ESLint                                      |
+| `npm test`             | tests Vitest (une passe)                    |
+| `npm run test:watch`   | tests en mode watch                         |
+| `npm run format`       | formate le code avec Prettier               |
+| `npm run format:check` | vérifie le formatage (utilisé par la CI)    |
+
+## Intégration continue
+
+`.github/workflows/front.yml` se déclenche sur push / PR touchant `front/**`.
+Il exécute, sur Node 20 : `npm ci` → `format:check` → `lint` → `test` → `build`.
+
+> `npm ci` exige un `package-lock.json` commité. Pense à l'ajouter au dépôt
+> après le premier `npm install`.
+
+## Production — TODO
+
+Le câblage compose est en place (service `front` derrière `--profile prod`), mais
+la logique de build n'est pas écrite :
+
+```bash
+docker compose --profile prod up --build   # http://localhost:3000 — échoue tant que le Dockerfile est un stub
+```
+
+Reste à faire :
+
+- `front/Dockerfile` : stub décrivant la cible (Vite → `dist/` → nginx) — à remplir.
+- `front/nginx.conf` : à recréer (supprimé, décrit dans le stub Dockerfile).
+- `Makefile` : cibles `prod` / `build` / `restart` à remplir.
